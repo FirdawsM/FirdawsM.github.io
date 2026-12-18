@@ -150,104 +150,6 @@ document
 })();
 
 /* ─────────────────────────────────────────
-   HERO NETWORK PARTICLES
-   Small points travel the existing network paths.
-   Animation pauses offscreen and respects reduced motion.
-   ───────────────────────────────────────── */
-(function () {
-  const hero = document.getElementById("hero");
-  const particles = [...document.querySelectorAll(".network-particle")];
-  const prefersReduced = window.matchMedia(
-    "(prefers-reduced-motion: reduce)",
-  ).matches;
-  if (!hero || !particles.length || prefersReduced) return;
-
-  const routes = [
-    [
-      [60, 140],
-      [120, 80],
-      [250, 60],
-      [340, 120],
-    ],
-    [
-      [120, 80],
-      [180, 160],
-      [290, 180],
-    ],
-  ];
-
-  function pointAlong(route, progress) {
-    const lengths = [];
-    let total = 0;
-    for (let i = 0; i < route.length - 1; i++) {
-      const dx = route[i + 1][0] - route[i][0];
-      const dy = route[i + 1][1] - route[i][1];
-      const length = Math.hypot(dx, dy);
-      lengths.push(length);
-      total += length;
-    }
-
-    let remaining = progress * total;
-    for (let i = 0; i < lengths.length; i++) {
-      if (remaining <= lengths[i] || i === lengths.length - 1) {
-        const t = lengths[i] ? remaining / lengths[i] : 0;
-        return [
-          route[i][0] + (route[i + 1][0] - route[i][0]) * t,
-          route[i][1] + (route[i + 1][1] - route[i][1]) * t,
-        ];
-      }
-      remaining -= lengths[i];
-    }
-    return route[0];
-  }
-
-  const movers = particles.map((node) => ({
-    node,
-    route: routes[Number(node.dataset.route) || 0],
-    duration: Number(node.dataset.duration) || 8000,
-    offset: Number(node.dataset.offset) || 0,
-  }));
-
-  let visible = false;
-  let frameId = 0;
-  let startAt = 0;
-  function tick(now) {
-    if (!visible || document.hidden) {
-      frameId = 0;
-      return;
-    }
-    if (!startAt) startAt = now;
-    const elapsed = now - startAt;
-    movers.forEach(({ node, route, duration, offset }) => {
-      const phase = ((elapsed / duration + offset) % 2 + 2) % 2;
-      const progress = phase <= 1 ? phase : 2 - phase;
-      const [x, y] = pointAlong(route, progress);
-      node.setAttribute("transform", `translate(${x.toFixed(2)} ${y.toFixed(2)})`);
-    });
-    frameId = requestAnimationFrame(tick);
-  }
-
-  function updatePlayback() {
-    if (visible && !document.hidden && !frameId) {
-      frameId = requestAnimationFrame(tick);
-    } else if ((!visible || document.hidden) && frameId) {
-      cancelAnimationFrame(frameId);
-      frameId = 0;
-    }
-  }
-
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      visible = entry.isIntersecting;
-      updatePlayback();
-    },
-    { threshold: 0 },
-  );
-  observer.observe(hero);
-  document.addEventListener("visibilitychange", updatePlayback);
-})();
-
-/* ─────────────────────────────────────────
    PROJECT CARD TILT — subtle 3D mouse tilt
    Disabled on touch devices and reduced motion.
    ───────────────────────────────────────── */
@@ -291,15 +193,15 @@ document
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
 
-  const COUNT = 50,
+  const COUNT = 30,
     HEX_MIN = 3,
     HEX_MAX = 8;
-  const MAX_DIST = 130,
+  const MAX_DIST = 90,
     MOUSE_R = 150,
     REPEL = 2.5,
     FRICTION = 0.88,
     RETURN = 0.016;
-  const COLORS = ["0,200,150", "14,165,201"];
+  const COLORS = ["189,140,250", "141,114,200"];
 
   let W, H;
   const mouse = { x: -9999, y: -9999 };
@@ -358,7 +260,7 @@ document
       angle: rnd(0, Math.PI),
       spin: rnd(-0.003, 0.003),
       color: COLORS[Math.random() > 0.5 ? 0 : 1],
-      alpha: rnd(0.18, 0.52),
+      alpha: rnd(0.1, 0.24),
       dvx: rnd(-0.1, 0.1),
       dvy: rnd(-0.08, 0.08),
     };
